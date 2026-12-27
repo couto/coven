@@ -12,9 +12,43 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+env:
+  MISE_TASK_RUN_AUTO_INSTALL: "false"
+
 jobs:
-  check:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      go: ${{ steps.changes.outputs.go }}
+      workflows: ${{ steps.changes.outputs.workflows }}
+      mise: ${{ steps.changes.outputs.mise }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install mise
+        uses: jdx/mise-action@v5.7.1
+        with:
+          install: false
+
+      - name: Detect changes
+        id: changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: mise run ci:changes
+
+  go:
     name: Check Go code
+    needs: changes
+    if: needs.changes.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -27,6 +61,81 @@ jobs:
 
       - name: Install tools
         uses: jdx/mise-action@v5.7.1
+        with:
+          install_args: go golangci-lint go:golang.org/x/vuln/cmd/govulncheck
 
-      - name: Run checks
-        run: mise run check
+      - name: Check Go code
+        run: mise run go:check
+
+  workflows:
+    name: Lint workflows
+    needs: changes
+    if: needs.changes.outputs.workflows == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install tools
+        uses: jdx/mise-action@v5.7.1
+        with:
+          install_args: zizmor jactionlint
+
+      - name: Lint workflows
+        env:
+          # Enables zizmor's online audit rules.
+          GH_TOKEN: ${{ github.token }}
+        run: mise run workflows:check
+
+  mise:
+    name: Lint mise config and tasks
+    needs: changes
+    if: needs.changes.outputs.mise == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install tools
+        uses: jdx/mise-action@v5.7.1
+        with:
+          install_args: shellcheck shfmt
+
+      - name: Lint mise config and tasks
+        run: mise run mise:check
+
+  # The only check branch protection requires. It passes when every job
+  # above succeeded or was skipped because its files did not change.
+  ci:
+    name: CI
+    needs: [changes, go, workflows, mise]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install mise
+        uses: jdx/mise-action@v5.7.1
+        with:
+          install: false
+
+      - name: Check job results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: mise run ci:results

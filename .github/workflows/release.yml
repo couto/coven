@@ -22,6 +22,8 @@ jobs:
     name: Release
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Holds the release App's credentials; only main can deploy to it.
+    environment: release
     permissions:
       contents: write # release-please creates releases/tags; GoReleaser uploads assets
       issues: write # release-please labels and manages its release PRs/issues
@@ -37,11 +39,25 @@ jobs:
         with:
           install: false
           cache: false
+      # Release PRs opened with the built-in GITHUB_TOKEN do not trigger
+      # workflows, so they never get the required checks. A GitHub App token
+      # does. Until the App is configured, fall back to GITHUB_TOKEN.
+      - name: Create release app token
+        id: app_token
+        if: github.event_name == 'push' && vars.RELEASE_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@v3.5.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
       - name: Release Please
         id: release
         if: github.event_name == 'push'
         uses: googleapis/release-please-action@v5.0.4
         with:
+          token: ${{ steps.app_token.outputs.token || github.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
       # A push reports the tag created by release-please. Reruns and manual
