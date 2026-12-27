@@ -21,10 +21,12 @@ local goLint = new Mapping<String, Step> {
 
 local githubActions = new Mapping<String, Step> {
     // Auditor is zizmor's strictest persona: it reports everything,
-    // including findings that are likely false positives.
+    // including findings that are likely false positives. -qq keeps findings
+    // and errors but hides informational logs and the expected workflow
+    // lockfile experimental notice.
     ["zizmor"] = (Builtins.zizmor) {
-        check = "zizmor --persona=auditor --no-progress {{files}}"
-        fix = "zizmor --persona=auditor --no-progress --fix {{files}}"
+        check = "zizmor --persona=auditor --no-progress -qq {{files}}"
+        fix = "zizmor --persona=auditor --no-progress -qq --fix {{files}}"
     }
     ["jactionlint"] {
         glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml")

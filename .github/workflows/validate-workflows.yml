@@ -29,7 +29,12 @@ jobs:
         uses: jdx/mise-action@v5.7.1
 
       - name: Validate workflows with zizmor
-        run: zizmor --persona=auditor --no-progress .github/workflows
+        env:
+          # Enables zizmor's online audit rules.
+          GH_TOKEN: ${{ github.token }}
+        # -qq hides informational logs and the expected workflow-lockfile
+        # experimental notice; findings still fail the step.
+        run: zizmor --persona=auditor --no-progress -qq .github/workflows
 
       - name: Validate workflows with jactionlint
         run: jactionlint
