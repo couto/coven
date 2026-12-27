@@ -2,4 +2,8 @@
 #MISE description="Audit GitHub Actions workflows with zizmor"
 set -euo pipefail
 
-zizmor --persona=auditor --no-progress .github/workflows
+main() {
+  zizmor --persona=auditor --no-progress .github/workflows
+}
+
+main "$@"

@@ -5,3 +5,9 @@
 #MISE   "workflows:jactionlint",
 #MISE ]
 set -euo pipefail
+
+main() {
+  :
+}
+
+main "$@"

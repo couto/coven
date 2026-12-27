@@ -3,8 +3,13 @@
 #MISE alias="fmt:check"
 set -euo pipefail
 
-files="$(gofmt -s -l .)"
-if [[ -n "$files" ]]; then
-  printf '%s\n' "$files"
-  exit 1
-fi
+main() {
+  local unformatted
+  unformatted="$(gofmt -s -l .)"
+  if [[ -n $unformatted ]]; then
+    printf 'These files need gofmt -s (run: mise run go:fmt):\n%s\n' "$unformatted" >&2
+    return 1
+  fi
+}
+
+main "$@"

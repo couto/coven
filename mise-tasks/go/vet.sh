@@ -3,4 +3,8 @@
 #MISE alias="vet"
 set -euo pipefail
 
-go vet ./...
+main() {
+  go vet ./...
+}
+
+main "$@"

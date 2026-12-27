@@ -3,4 +3,8 @@
 #MISE alias="vuln"
 set -euo pipefail
 
-govulncheck ./...
+main() {
+  govulncheck ./...
+}
+
+main "$@"

@@ -3,4 +3,8 @@
 #MISE alias="tidy"
 set -euo pipefail
 
-go mod tidy
+main() {
+  go mod tidy
+}
+
+main "$@"

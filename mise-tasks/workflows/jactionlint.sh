@@ -2,4 +2,8 @@
 #MISE description="Lint GitHub Actions workflows with jactionlint"
 set -euo pipefail
 
-jactionlint
+main() {
+  jactionlint
+}
+
+main "$@"

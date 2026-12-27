@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
-#MISE description="Build all Go packages"
+#MISE description="Build all Go packages into dist/"
 #MISE alias="build"
 set -euo pipefail
 
-go build -o dist/ ./...
+main() {
+  go build -o dist/ ./...
+}
+
+main "$@"

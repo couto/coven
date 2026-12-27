@@ -8,7 +8,10 @@ workflows:
         - googleapis/release-please-action@v5.0.4
         - jdx/mise-action@v5.7.1
         - goreleaser/goreleaser-action@v7.3.0
-    .github/workflows/validate-workflows.yml:
+    .github/workflows/lint-mise.yml:
+        - actions/checkout@v7.0.1
+        - jdx/mise-action@v5.7.1
+    .github/workflows/lint-workflows.yml:
         - actions/checkout@v7.0.1
         - jdx/mise-action@v5.7.1
 dependencies:

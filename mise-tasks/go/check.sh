@@ -11,3 +11,9 @@
 #MISE   "go:build",
 #MISE ]
 set -euo pipefail
+
+main() {
+  :
+}
+
+main "$@"

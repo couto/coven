@@ -3,4 +3,8 @@
 #MISE alias="fmt"
 set -euo pipefail
 
-gofmt -s -w .
+main() {
+  gofmt -s -w .
+}
+
+main "$@"
