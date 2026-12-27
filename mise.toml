@@ -12,5 +12,8 @@ cocogitto = "7.0.0"
 cosign = "3.1.7"
 syft = "1.58.0"
 gitleaks = "8.30.1"
+ollama = "0.40.26"
 
 [env]
+# Model the integration tests run against, served by Ollama.
+COVEN_TEST_MODEL = "qwen3.5:0.8b"

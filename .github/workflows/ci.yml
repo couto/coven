@@ -68,6 +68,36 @@ jobs:
       - name: Check Go code
         run: mise run go:check
 
+  integration:
+    name: Integration tests
+    needs: changes
+    if: needs.changes.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install tools
+        uses: jdx/mise-action@v5.7.1
+        with:
+          install_args: go ollama
+
+      # The model is about 1 GB. mise.toml names it, so its hash keys the cache.
+      - name: Cache model
+        uses: actions/cache@v5.1.0
+        with:
+          path: ~/.ollama/models
+          key: ollama-models-${{ hashFiles('mise.toml') }}
+          restore-keys: ollama-models-
+
+      - name: Run integration tests
+        run: mise run go:test:integration
+
   workflows:
     name: Lint workflows
     needs: changes
@@ -141,7 +171,7 @@ jobs:
   # above succeeded or was skipped because its files did not change.
   ci:
     name: CI
-    needs: [changes, go, workflows, mise, release]
+    needs: [changes, go, integration, workflows, mise, release]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

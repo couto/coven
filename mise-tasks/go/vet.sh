@@ -4,7 +4,7 @@
 set -euo pipefail
 
 main() {
-  go vet ./...
+  go vet -tags integration ./...
 }
 
 main "$@"
