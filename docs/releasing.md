@@ -50,8 +50,9 @@ fix: avoid crash when config file is missing
 docs: add release guide
 ```
 
-The `hk` pre-commit hook checks your commit message format. If your
-message is rejected, edit it and commit again.
+The `hk` commit-msg hook checks your commit message with `cog verify`, the
+same check the **PR title** workflow runs. If your message is rejected, edit
+it and commit again.
 
 ## Step 2 — Open and merge a normal pull request
 
@@ -73,8 +74,13 @@ message is rejected, edit it and commit again.
    and `mise run <task> --help` for its flags.
 
 4. Commit with a Conventional Commit message.
-5. Push the branch and open a pull request.
-6. Wait for CI to pass and merge the pull request into `main`.
+5. Push the branch and open a pull request. Give the pull request a
+   Conventional Commit title: pull requests are squash-merged, the squash
+   commit takes the PR title, and release-please reads only that title.
+   The **PR title** check runs `cog verify` on it.
+6. Wait for the **CI** and **PR title** checks to pass and merge the pull
+   request into `main`. CI skips the Go, workflow and mise jobs whose files
+   did not change; the **CI** job reports the combined result.
 
 Do this as many times as you need. No release happens yet.
 
@@ -178,3 +184,26 @@ all targets and archives without contacting GitHub.
 | `.github/workflows/actions.lock` | Records the actions used by the release workflow |
 | `.goreleaser.yaml` | Controls build targets, archive names, and release notes behavior |
 | `CHANGELOG.md` | Created and updated by release-please |
+
+## One-time setup: the release GitHub App
+
+Pull requests that release-please opens with the workflow's built-in
+`GITHUB_TOKEN` do not trigger other workflows, so the release PR would never
+get the required checks. The Release workflow uses a GitHub App token
+instead, and falls back to `GITHUB_TOKEN` until the App is configured.
+
+1. In your GitHub account settings, open **Developer settings → GitHub Apps →
+   New GitHub App**. Give it any name, untick **Webhook → Active**, and grant
+   these repository permissions: **Contents**, **Issues** and **Pull
+   requests**, all read and write. Choose **Only on this account**.
+2. Create the App, note its **Client ID**, and generate a private key.
+3. Install the App on this repository only.
+4. In the repository, open **Settings → Environments → release** and add:
+   - variable `RELEASE_APP_CLIENT_ID` with the Client ID
+   - secret `RELEASE_APP_PRIVATE_KEY` with the contents of the private key
+     file
+5. Delete the downloaded private key file.
+
+The `release` environment only accepts deployments from `main`, so other
+branches cannot read the key.
+
