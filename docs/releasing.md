@@ -50,8 +50,9 @@ fix: avoid crash when config file is missing
 docs: add release guide
 ```
 
-The `hk` pre-commit hook checks your commit message format. If your
-message is rejected, edit it and commit again.
+The `hk` commit-msg hook checks your commit message with `cog verify`, the
+same check the **PR title** workflow runs. If your message is rejected, edit
+it and commit again.
 
 ## Step 2 — Open and merge a normal pull request
 
