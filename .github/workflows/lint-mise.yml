@@ -1,10 +1,20 @@
-name: Validate workflows
+name: Lint mise
 
 on:
   pull_request:
+    paths:
+      - ".github/workflows/lint-mise.yml"
+      - ".editorconfig"
+      - "mise-tasks/**"
+      - "mise.toml"
   push:
     branches:
       - main
+    paths:
+      - ".github/workflows/lint-mise.yml"
+      - ".editorconfig"
+      - "mise-tasks/**"
+      - "mise.toml"
 
 permissions: {}
 
@@ -13,12 +23,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  validate:
-    name: Validate workflows
+  lint:
+    name: Lint mise config and tasks
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: read
+    env:
+      MISE_TASK_RUN_AUTO_INSTALL: "false"
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -27,9 +39,8 @@ jobs:
 
       - name: Install tools
         uses: jdx/mise-action@v5.7.1
+        with:
+          install_args: shellcheck shfmt
 
-      - name: Validate workflows with zizmor
-        run: zizmor --persona=auditor --no-progress .github/workflows
-
-      - name: Validate workflows with jactionlint
-        run: jactionlint
+      - name: Lint mise config and tasks
+        run: mise run mise:check

@@ -7,56 +7,7 @@ goreleaser = "2.20.7"
 hk = "latest"
 jactionlint = "latest"
 zizmor = "latest"
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
 
 [env]
-
-[tasks.build]
-description = "Build all Go packages"
-run = "go build -o dist/ ./..."
-
-[tasks.fmt]
-description = "Format Go code"
-run = "gofmt -s -w ."
-
-[tasks."fmt:check"]
-description = "Check Go formatting"
-shell = "sh -o errexit -c"
-run = '''
-FILES=$(gofmt -s -l .)
-if [ -n "$FILES" ]; then
-  printf '%s\n' "$FILES"
-  exit 1
-fi
-'''
-
-[tasks.tidy]
-description = "Tidy go.mod and go.sum"
-run = "go mod tidy"
-
-[tasks."tidy:check"]
-description = "Check go.mod and go.sum are tidy"
-run = "go mod tidy -diff"
-
-[tasks.vet]
-description = "Run go vet"
-run = "go vet ./..."
-
-[tasks.lint]
-description = "Run golangci-lint"
-run = "golangci-lint run ./..."
-
-[tasks."lint:fix"]
-description = "Run golangci-lint with fixes"
-run = "golangci-lint run --fix ./..."
-
-[tasks.test]
-description = "Run tests with the race detector"
-run = "go test -race ./..."
-
-[tasks.vuln]
-description = "Check dependencies for known vulnerabilities"
-run = "govulncheck ./..."
-
-[tasks.check]
-description = "Run all Go checks"
-depends = ["fmt:check", "tidy:check", "vet", "lint", "vuln", "test", "build"]

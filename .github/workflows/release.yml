@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to build and upload assets for"
+        required: true
+        type: string
 
 permissions: {}
 
@@ -24,22 +30,48 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7.0.1
         with:
-          fetch-depth: 0
+          fetch-depth: 1
           persist-credentials: false
+      - name: Install mise
+        uses: jdx/mise-action@v5.7.1
+        with:
+          install: false
+          cache: false
       - name: Release Please
         id: release
+        if: github.event_name == 'push'
         uses: googleapis/release-please-action@v5.0.4
         with:
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+      # A push reports the tag created by release-please. Reruns and manual
+      # dispatches resolve an existing release tag so GoReleaser can recover
+      # missing assets on that release.
+      - name: Resolve release tag
+        id: release_tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          HEAD_SHA: ${{ github.sha }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag_name }}
+          DISPATCH_TAG: ${{ inputs.tag }}
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
+        run: mise run release:resolve-tag
+      - name: Checkout release tag
+        if: steps.release_tag.outputs.tag != ''
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ steps.release_tag.outputs.tag }}
+          fetch-depth: 0
+          persist-credentials: false
       - name: Install Go
-        if: steps.release.outputs.release_created == 'true'
+        if: steps.release_tag.outputs.tag != ''
         uses: jdx/mise-action@v5.7.1
         with:
           install_args: go
           cache: false
       - name: Run GoReleaser
-        if: steps.release.outputs.release_created == 'true'
+        if: steps.release_tag.outputs.tag != ''
         uses: goreleaser/goreleaser-action@v7.3.0
         with:
           distribution: goreleaser
@@ -47,3 +79,4 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ github.token }}
+          GORELEASER_CURRENT_TAG: ${{ steps.release_tag.outputs.tag }}

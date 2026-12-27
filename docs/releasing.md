@@ -61,9 +61,16 @@ message is rejected, edit it and commit again.
 
    ```sh
    mise run check
+   mise run workflows:check
+   mise run mise:check
    ```
 
-   This formats, vets, lints, scans for vulnerabilities, tests, and builds.
+   `mise run check` formats, vets, lints, scans for vulnerabilities, tests,
+   and builds. `mise run workflows:check` runs zizmor and jactionlint on the
+   GitHub Actions workflows; set `GH_TOKEN` so zizmor can run its online
+   audits. `mise run mise:check` validates the task definitions, checks that
+   `mise.toml` is formatted, and runs shellcheck and shfmt on `mise-tasks/`. Run `mise tasks ls` to see every task,
+   and `mise run <task> --help` for its flags.
 
 4. Commit with a Conventional Commit message.
 5. Push the branch and open a pull request.
@@ -138,18 +145,25 @@ all targets and archives without contacting GitHub.
 
 ## When something goes wrong
 
-- **The release workflow failed.** Open the failed run under the
-  repository's **Actions** tab and read the log. Fix the problem, merge the
-  fix into `main`, then re-run the failed job from the Actions page.
+- **The release workflow failed.** Open the failed run under the repository's
+  **Actions** tab and read the log. If the failure was transient, use
+  **Re-run jobs** on that run; the workflow re-resolves the release tag and
+  runs GoReleaser again. If the workflow itself needs a fix, merge the fix
+  into `main`, then rebuild the affected tag manually as described below.
 - **A release PR was not opened.** Make sure the merged commits use
   `fix:` or `feat:` (or a breaking change). Commits like `docs:` and
   `chore:` do not trigger a release.
 - **Wrong version number.** Edit the release PR (or the release pull request
   title/manifest) before merging. Once merged, fix forward with a new
   release rather than moving a published tag.
-- **Binaries are missing from a release.** The release was probably created
-  without GoReleaser running. Re-run the Release workflow for that commit,
-  or run GoReleaser locally with a token if you have permission.
+- **Binaries are missing from a release.** release-please created the tag
+  and GitHub Release, but GoReleaser failed or was skipped. Rerun the failed
+  run from **Actions**, or trigger a build manually: open **Actions** →
+  **Release** → **Run workflow**, select `main`, enter the existing tag (for
+  example `v0.1.0`), and start the run. The workflow checks out that tag and
+  uploads the archives to the existing GitHub Release without changing its
+  release notes. You can also run GoReleaser locally with a token if you
+  have permission.
 - **A workflow uses a new action version.** Update
   `.github/workflows/actions.lock` so the workflow lockfile stays in sync.
   Checks in `hk` and CI will tell you if it is out of date.
@@ -158,7 +172,7 @@ all targets and archives without contacting GitHub.
 
 | File | What it does |
 | ---- | ------------ |
-| `.github/workflows/release.yml` | Runs release-please and GoReleaser on pushes to `main` |
+| `.github/workflows/release.yml` | Runs release-please on pushes to `main`, then GoReleaser for the released tag; can be dispatched manually to rebuild binaries for an existing tag |
 | `release-please-config.json` | Tells release-please this is a Go project |
 | `.release-please-manifest.json` | Stores the current released version |
 | `.github/workflows/actions.lock` | Records the actions used by the release workflow |
