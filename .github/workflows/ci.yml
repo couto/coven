@@ -26,6 +26,7 @@ jobs:
       go: ${{ steps.changes.outputs.go }}
       workflows: ${{ steps.changes.outputs.workflows }}
       mise: ${{ steps.changes.outputs.mise }}
+      release: ${{ steps.changes.outputs.release }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -114,11 +115,33 @@ jobs:
       - name: Lint mise config and tasks
         run: mise run mise:check
 
+  release:
+    name: Check release config
+    needs: changes
+    if: needs.changes.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install tools
+        uses: jdx/mise-action@v5.7.1
+        with:
+          install_args: goreleaser
+
+      - name: Check release config
+        run: mise run release:check
+
   # The only check branch protection requires. It passes when every job
   # above succeeded or was skipped because its files did not change.
   ci:
     name: CI
-    needs: [changes, go, workflows, mise]
+    needs: [changes, go, workflows, mise, release]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

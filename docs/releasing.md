@@ -7,9 +7,15 @@ it. Everything else is handled by GitHub Actions.
 There are two tools working together:
 
 - **release-please** — reads your commit messages, picks the next version
-  number, opens a "release PR", and creates the GitHub Release and git tag.
-- **GoReleaser** — builds the `coven` binary for Linux, macOS, and Windows
-  and uploads the archives to that release.
+  number, opens a "release PR", and creates the git tag and a draft GitHub
+  Release.
+- **GoReleaser** — builds the `coven` binary for Linux, macOS, and Windows,
+  writes an SBOM for each archive, signs the checksums file with cosign, and
+  uploads everything to the draft release.
+
+The workflow then records build provenance attestations for every file and
+publishes the release. Releases are immutable: once published, their tag and
+files cannot be changed or replaced.
 
 ## The flow at a glance
 
@@ -19,9 +25,10 @@ flowchart TD
     B --> C[Release workflow runs on main]
     C --> D[release-please opens or updates a release PR]
     D --> E[You review and merge the release PR]
-    E --> F[release-please creates tag and GitHub Release]
-    F --> G[GoReleaser builds and uploads binaries]
-    G --> H[Release is published]
+    E --> F[release-please creates the tag and a draft release]
+    F --> G[GoReleaser uploads archives, SBOMs and the signed checksums]
+    G --> H[Workflow attests the files and publishes the release]
+    H --> I[Release is immutable]
 ```
 
 ## Before you start
@@ -114,12 +121,18 @@ open or close it.
 Merging the release PR is the act of releasing. When it lands on `main`,
 the **Release** workflow runs again and:
 
-1. release-please creates the git tag (for example `v0.1.0`) and the GitHub
-   Release with the changelog as release notes.
+1. release-please creates the git tag (for example `v0.2.0`) and a draft
+   GitHub Release with the changelog as release notes.
 2. GoReleaser builds the binary for Linux, macOS, and Windows (`amd64`,
-   `arm64`, and `386`).
-3. GoReleaser uploads the archives to the existing GitHub Release, keeping
+   `arm64`, and `386`), writes an SPDX SBOM for each archive, and lists every
+   file in `checksums.txt`.
+3. cosign signs `checksums.txt` with the workflow's identity (keyless
+   Sigstore signing) and writes `checksums.txt.sigstore.json`.
+4. GoReleaser uploads all of it to the draft release, keeping
    release-please's notes.
+5. The workflow creates a build provenance attestation for every file in
+   `checksums.txt`, then publishes the release. Publishing makes it
+   immutable, and GitHub adds a release attestation.
 
 ## Step 5 — Verify the release
 
@@ -128,7 +141,9 @@ the **Release** workflow runs again and:
 3. Check that the release notes are present.
 4. Check that the download archives are attached, such as
    `coven_Linux_x86_64.tar.gz` and `coven_Windows_x86_64.zip`.
-5. Download one archive and confirm the binary runs:
+5. Check that each archive has a `.sbom.json` next to it, and that
+   `checksums.txt` and `checksums.txt.sigstore.json` are attached.
+6. Download one archive and confirm the binary runs:
 
    ```sh
    ./coven
@@ -136,18 +151,46 @@ the **Release** workflow runs again and:
 
    It should print `Ba dum, tss!`.
 
+## Verifying downloaded files
+
+Anyone can check that a file came from this repository's Release workflow and
+was not changed. Replace the tag and file names with the ones you downloaded.
+
+With the GitHub CLI:
+
+```sh
+# The file was built by this repository's Release workflow.
+gh attestation verify coven_Linux_x86_64.tar.gz --repo couto/coven
+
+# The file belongs to the published, immutable v0.2.0 release.
+gh release verify-asset v0.2.0 coven_Linux_x86_64.tar.gz --repo couto/coven
+```
+
+With cosign and the checksums file:
+
+```sh
+cosign verify-blob checksums.txt \
+  --bundle checksums.txt.sigstore.json \
+  --certificate-identity "https://github.com/couto/coven/.github/workflows/release.yml@refs/heads/main" \
+  --certificate-oidc-issuer "https://token.actions.githubusercontent.com"
+sha256sum --ignore-missing -c checksums.txt
+```
+
+The first command proves `checksums.txt` was signed by the Release workflow
+on `main`; the second checks your downloads against it.
+
 ## Testing a release locally
 
 You can test the build and packaging without publishing anything. This
 creates files in `dist/`, which is ignored by git.
 
 ```sh
-mise exec -- goreleaser check
-mise exec -- goreleaser release --snapshot --clean --skip=publish
+mise run release:check
+mise run release:snapshot
 ```
 
-`goreleaser check` validates `.goreleaser.yaml`. The snapshot command builds
-all targets and archives without contacting GitHub.
+`release:check` validates `.goreleaser.yaml`. `release:snapshot` builds all
+targets, archives and SBOMs without contacting GitHub or signing anything.
 
 ## When something goes wrong
 
@@ -155,21 +198,24 @@ all targets and archives without contacting GitHub.
   **Actions** tab and read the log. If the failure was transient, use
   **Re-run jobs** on that run; the workflow re-resolves the release tag and
   runs GoReleaser again. If the workflow itself needs a fix, merge the fix
-  into `main`, then rebuild the affected tag manually as described below.
+  into `main`, then finish the draft release manually as described below.
 - **A release PR was not opened.** Make sure the merged commits use
   `fix:` or `feat:` (or a breaking change). Commits like `docs:` and
   `chore:` do not trigger a release.
 - **Wrong version number.** Edit the release PR (or the release pull request
   title/manifest) before merging. Once merged, fix forward with a new
   release rather than moving a published tag.
-- **Binaries are missing from a release.** release-please created the tag
-  and GitHub Release, but GoReleaser failed or was skipped. Rerun the failed
-  run from **Actions**, or trigger a build manually: open **Actions** →
-  **Release** → **Run workflow**, select `main`, enter the existing tag (for
-  example `v0.1.0`), and start the run. The workflow checks out that tag and
-  uploads the archives to the existing GitHub Release without changing its
-  release notes. You can also run GoReleaser locally with a token if you
-  have permission.
+- **A release is stuck as a draft.** release-please created the tag and the
+  draft release, but GoReleaser, the attestation or the publish step failed.
+  Rerun the failed run from **Actions**, or finish it manually: open
+  **Actions** → **Release** → **Run workflow**, select `main`, enter the tag
+  (for example `v0.2.0`), and start the run. The workflow checks out that
+  tag, uploads the files to the draft (replacing any partial uploads),
+  attests them and publishes the release. Do not publish a draft by hand:
+  it would become immutable without its files.
+- **A published release is wrong.** Published releases are immutable, and
+  the tag ruleset blocks moving or deleting `v*` tags. Fix forward with a
+  new release.
 - **A workflow uses a new action version.** Update
   `.github/workflows/actions.lock` so the workflow lockfile stays in sync.
   Checks in `hk` and CI will tell you if it is out of date.
@@ -178,11 +224,11 @@ all targets and archives without contacting GitHub.
 
 | File | What it does |
 | ---- | ------------ |
-| `.github/workflows/release.yml` | Runs release-please on pushes to `main`, then GoReleaser for the released tag; can be dispatched manually to rebuild binaries for an existing tag |
-| `release-please-config.json` | Tells release-please this is a Go project |
+| `.github/workflows/release.yml` | Runs release-please on pushes to `main`, then GoReleaser, attestation and publishing for the released tag; can be dispatched manually to finish a draft release |
+| `release-please-config.json` | Versioning rules, and draft releases with the tag created up front |
 | `.release-please-manifest.json` | Stores the current released version |
 | `.github/workflows/actions.lock` | Records the actions used by the release workflow |
-| `.goreleaser.yaml` | Controls build targets, archive names, and release notes behavior |
+| `.goreleaser.yaml` | Controls build targets, archive names, SBOMs, checksum signing, and uploading to the draft release |
 | `CHANGELOG.md` | Created and updated by release-please |
 
 ## One-time setup: the release GitHub App
