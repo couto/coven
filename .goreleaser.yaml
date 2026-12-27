@@ -43,14 +43,14 @@ archives:
       - goos: windows
         formats: [zip]
 
+# Release notes and CHANGELOG.md are owned by release-please.
 changelog:
-  sort: asc
-  filters:
-    exclude:
-      - "^docs:"
-      - "^test:"
+  disable: true
 
+# release-please creates the GitHub release first; keep its notes and only
+# attach the GoReleaser artifacts.
 release:
+  mode: keep-existing
   footer: >-
 
     ---
