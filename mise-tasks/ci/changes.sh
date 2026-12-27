@@ -4,7 +4,7 @@
 #USAGE flag "--head <sha>" env="HEAD_SHA" default="HEAD" help="Commit to diff to"
 set -euo pipefail
 
-CHECK_GROUPS="go workflows mise"
+CHECK_GROUPS="go workflows mise release"
 
 # Prints the extended regex of paths that affect a check group.
 group_pattern() {
@@ -12,6 +12,7 @@ group_pattern() {
   go) printf '%s' '\.go$|^go\.(mod|sum)$|^\.golangci\.yml$|^mise-tasks/go/|^mise\.toml$|^\.github/workflows/ci\.yml$' ;;
   workflows) printf '%s' '^\.github/workflows/|^mise-tasks/workflows/|^mise\.toml$' ;;
   mise) printf '%s' '^mise\.toml$|^mise-tasks/|^\.editorconfig$|^\.github/workflows/ci\.yml$' ;;
+  release) printf '%s' '^\.goreleaser\.yaml$|^mise\.toml$|^mise-tasks/release/|^\.github/workflows/ci\.yml$' ;;
   esac
 }
 

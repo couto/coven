@@ -43,14 +43,41 @@ archives:
       - goos: windows
         formats: [zip]
 
+# One checksums file covers every archive and SBOM. The Release workflow
+# attests the files it lists, and cosign signs it below.
+checksum:
+  name_template: checksums.txt
+
+# An SPDX SBOM for each archive, generated with syft.
+sboms:
+  - artifacts: archive
+
+# Keyless signature of checksums.txt using the workflow's OIDC identity.
+# Verify with cosign verify-blob; see docs/releasing.md.
+signs:
+  - cmd: cosign
+    artifacts: checksum
+    signature: "${artifact}.sigstore.json"
+    args:
+      - sign-blob
+      - --bundle=${signature}
+      - ${artifact}
+      - --yes
+    output: true
+
 # Release notes and CHANGELOG.md are owned by release-please.
 changelog:
   disable: true
 
-# release-please creates the GitHub release first; keep its notes and only
-# attach the GoReleaser artifacts.
+# release-please creates a draft release. GoReleaser uploads to that draft and
+# leaves it unpublished; the Release workflow publishes it after attesting the
+# files, and publishing makes the release immutable.
 release:
   mode: keep-existing
+  draft: true
+  use_existing_draft: true
+  # Lets a recovery run upload over assets left by a failed run.
+  replace_existing_artifacts: true
   footer: >-
 
     ---

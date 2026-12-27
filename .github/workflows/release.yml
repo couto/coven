@@ -18,16 +18,17 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  release:
-    name: Release
+  release-please:
+    name: Release PR and tag
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     # Holds the release App's credentials; only main can deploy to it.
     environment: release
+    # release-please acts with the App token, so GITHUB_TOKEN only reads.
     permissions:
-      contents: write # release-please creates releases/tags; GoReleaser uploads assets
-      issues: write # release-please labels and manages its release PRs/issues
-      pull-requests: write # release-please opens and updates the release PR
+      contents: read
+    outputs:
+      tag: ${{ steps.release_tag.outputs.tag }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -40,11 +41,10 @@ jobs:
           install: false
           cache: false
       # Release PRs opened with the built-in GITHUB_TOKEN do not trigger
-      # workflows, so they never get the required checks. A GitHub App token
-      # does. Until the App is configured, fall back to GITHUB_TOKEN.
+      # workflows, so they would never get the required checks. The token also
+      # lets the tag lookup see draft releases.
       - name: Create release app token
         id: app_token
-        if: github.event_name == 'push' && vars.RELEASE_APP_CLIENT_ID != ''
         uses: actions/create-github-app-token@v3.5.0
         with:
           client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
@@ -57,42 +57,62 @@ jobs:
         if: github.event_name == 'push'
         uses: googleapis/release-please-action@v5.0.4
         with:
-          token: ${{ steps.app_token.outputs.token || github.token }}
+          token: ${{ steps.app_token.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
       # A push reports the tag created by release-please. Reruns and manual
-      # dispatches resolve an existing release tag so GoReleaser can recover
-      # missing assets on that release.
+      # dispatches resolve an existing draft release so GoReleaser can finish
+      # it. Published releases are immutable and cannot be rebuilt.
       - name: Resolve release tag
         id: release_tag
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app_token.outputs.token }}
           REPOSITORY: ${{ github.repository }}
           HEAD_SHA: ${{ github.sha }}
           RELEASE_TAG: ${{ steps.release.outputs.tag_name }}
           DISPATCH_TAG: ${{ inputs.tag }}
           MISE_TASK_RUN_AUTO_INSTALL: "false"
         run: mise run release:resolve-tag
+
+  publish:
+    name: Publish signed binaries
+    needs: release-please
+    if: needs.release-please.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # upload assets to the GitHub Release
+      id-token: write # cosign keyless signing and attestation signing
+      attestations: write # store build provenance attestations
+    steps:
       - name: Checkout release tag
-        if: steps.release_tag.outputs.tag != ''
         uses: actions/checkout@v7.0.1
         with:
-          ref: ${{ steps.release_tag.outputs.tag }}
+          ref: ${{ needs.release-please.outputs.tag }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Install Go
-        if: steps.release_tag.outputs.tag != ''
+      - name: Install release tools
         uses: jdx/mise-action@v5.7.1
         with:
-          install_args: go
+          install_args: go goreleaser cosign syft
           cache: false
+      # Runs goreleaser directly: the tag being rebuilt may predate the
+      # project's mise tasks.
       - name: Run GoReleaser
-        if: steps.release_tag.outputs.tag != ''
-        uses: goreleaser/goreleaser-action@v7.3.0
-        with:
-          distribution: goreleaser
-          version: "2.20.7"
-          args: release --clean
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          GORELEASER_CURRENT_TAG: ${{ steps.release_tag.outputs.tag }}
+          GORELEASER_CURRENT_TAG: ${{ needs.release-please.outputs.tag }}
+        run: goreleaser release --clean
+      # Tags released before signing was added have no checksums.txt.
+      - name: Attest build provenance
+        if: hashFiles('dist/checksums.txt') != ''
+        uses: actions/attest@v4.2.2
+        with:
+          subject-checksums: dist/checksums.txt
+      # Publishing locks the release: its tag and assets can no longer change.
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          TAG: ${{ needs.release-please.outputs.tag }}
+        run: gh release edit "$TAG" --repo "$REPOSITORY" --draft=false
