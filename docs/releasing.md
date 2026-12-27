@@ -36,7 +36,10 @@ flowchart TD
 - You need permission to push to `main` (or to merge pull requests).
 - Forking contributors do not need to do anything special. Their commits
   are included in the next release once merged.
-- Make sure your local tools are installed: run `mise install`.
+- Make sure your local tools are installed and the git hooks are active:
+  run `mise install`, then `hk install`. The hooks run the hk checks and
+  gitleaks on each commit, check the commit message with `cog verify`, and
+  run the tests before each push.
 
 ## Step 1 — Use Conventional Commit messages
 

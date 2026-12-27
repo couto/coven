@@ -1,8 +1,11 @@
-amends "package://github.com/jdx/hk/releases/download/v1.52.0/hk@1.52.0#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v1.52.0/hk@1.52.0#/Builtins.pkl"
+// hk:/ modules come from the hk binary, whose version mise.toml pins.
+amends "hk:/Config.pkl"
+import "hk:/Builtins.pkl"
 
-// Sanity checks on every staged file. Only mixed-line-ending changes files.
-local sanity = new Mapping<String, Step> {
+// Shared by the check, fix and pre-commit hooks, which hk creates from this
+// mapping: check reports, fix fixes, and pre-commit fixes and stages.
+steps {
+    // Sanity checks. Only mixed-line-ending changes files.
     ["merge-conflict"] = Builtins.check_merge_conflict
     ["case-conflict"] = Builtins.check_case_conflict
     ["large-files"] = Builtins.check_added_large_files
@@ -10,21 +13,17 @@ local sanity = new Mapping<String, Step> {
     ["broken-symlinks"] = Builtins.check_symlinks
     ["shebangs"] = Builtins.check_executables_have_shebangs
     ["mixed-line-ending"] = Builtins.mixed_line_ending
-}
 
-local goLint = new Mapping<String, Step> {
+    ["gitleaks"] = Builtins.gitleaks
+
     ["go-fmt"] = Builtins.go_fmt
     ["go-mod-tidy"] = Builtins.gomod_tidy
     ["go-vet"] = Builtins.go_vet
     ["golangci-lint"] = Builtins.golangci_lint
-}
 
-local shell = new Mapping<String, Step> {
     ["shellcheck"] = Builtins.shellcheck
     ["shfmt"] = Builtins.shfmt
-}
 
-local githubActions = new Mapping<String, Step> {
     // Auditor is zizmor's strictest persona: it reports everything,
     // including findings that are likely false positives.
     ["zizmor"] = (Builtins.zizmor) {
@@ -41,31 +40,10 @@ local githubActions = new Mapping<String, Step> {
 }
 
 hooks {
+    // Scan only what is being committed. The other shared steps still apply.
     ["pre-commit"] {
-        fix = true
-        stash = "git"
         steps {
-            ...sanity
-            ...goLint
-            ...shell
-            ...githubActions
-        }
-    }
-    ["fix"] {
-        fix = true
-        steps {
-            ...sanity
-            ...goLint
-            ...shell
-            ...githubActions
-        }
-    }
-    ["check"] {
-        steps {
-            ...sanity
-            ...goLint
-            ...shell
-            ...githubActions
+            ["gitleaks"] = (Builtins.gitleaks) { scan = "staged" }
         }
     }
     ["pre-push"] {
