@@ -61,9 +61,13 @@ message is rejected, edit it and commit again.
 
    ```sh
    mise run check
+   mise run workflows:check
    ```
 
-   This formats, vets, lints, scans for vulnerabilities, tests, and builds.
+   `mise run check` formats, vets, lints, scans for vulnerabilities, tests,
+   and builds. `mise run workflows:check` runs zizmor and jactionlint on the
+   GitHub Actions workflows; set `GH_TOKEN` so zizmor can run its online
+   audits.
 
 4. Commit with a Conventional Commit message.
 5. Push the branch and open a pull request.

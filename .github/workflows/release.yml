@@ -27,6 +27,16 @@ jobs:
       issues: write # release-please labels and manages its release PRs/issues
       pull-requests: write # release-please opens and updates the release PR
     steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Install mise
+        uses: jdx/mise-action@v5.7.1
+        with:
+          install: false
+          cache: false
       - name: Release Please
         id: release
         if: github.event_name == 'push'
@@ -39,38 +49,15 @@ jobs:
       # missing assets on that release.
       - name: Resolve release tag
         id: release_tag
-        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           REPOSITORY: ${{ github.repository }}
           HEAD_SHA: ${{ github.sha }}
           RELEASE_TAG: ${{ steps.release.outputs.tag_name }}
           DISPATCH_TAG: ${{ inputs.tag }}
-        run: |
-          set -euo pipefail
-          tag=""
-          if [ -n "${DISPATCH_TAG:-}" ]; then
-            if ! gh release view "$DISPATCH_TAG" --repo "$REPOSITORY" >/dev/null; then
-              printf 'No GitHub Release found for tag %s\n' "$DISPATCH_TAG" >&2
-              exit 1
-            fi
-            tag="$DISPATCH_TAG"
-          elif [ -n "${RELEASE_TAG:-}" ]; then
-            tag="$RELEASE_TAG"
-          else
-            tags="$(gh api --paginate "repos/${REPOSITORY}/tags" \
-              --jq ".[] | select(.commit.sha == \"${HEAD_SHA}\") | .name")"
-            while IFS= read -r candidate; do
-              if [ -n "$candidate" ] && gh release view "$candidate" --repo "$REPOSITORY" >/dev/null 2>&1; then
-                tag="$candidate"
-                break
-              fi
-            done <<< "$tags"
-          fi
-          if [ -n "$tag" ]; then
-            printf 'tag=%s\n' "$tag" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Checkout
+          MISE_TASK_RUN_AUTO_INSTALL: "false"
+        run: mise run release:resolve-tag
+      - name: Checkout release tag
         if: steps.release_tag.outputs.tag != ''
         uses: actions/checkout@v7.0.1
         with:
