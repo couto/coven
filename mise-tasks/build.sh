@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE description="Build all Go packages"
+set -euo pipefail
+
+go build -o dist/ ./...
