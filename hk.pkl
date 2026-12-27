@@ -1,0 +1,78 @@
+amends "package://github.com/jdx/hk/releases/download/v1.52.0/hk@1.52.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v1.52.0/hk@1.52.0#/Builtins.pkl"
+
+// Sanity checks on every staged file. Only mixed-line-ending changes files.
+local sanity = new Mapping<String, Step> {
+    ["merge-conflict"] = Builtins.check_merge_conflict
+    ["case-conflict"] = Builtins.check_case_conflict
+    ["large-files"] = Builtins.check_added_large_files
+    ["private-key"] = Builtins.detect_private_key
+    ["broken-symlinks"] = Builtins.check_symlinks
+    ["shebangs"] = Builtins.check_executables_have_shebangs
+    ["mixed-line-ending"] = Builtins.mixed_line_ending
+}
+
+local goLint = new Mapping<String, Step> {
+    ["go-fmt"] = Builtins.go_fmt
+    ["go-mod-tidy"] = Builtins.gomod_tidy
+    ["go-vet"] = Builtins.go_vet
+    ["golangci-lint"] = Builtins.golangci_lint
+}
+
+local githubActions = new Mapping<String, Step> {
+    // Auditor is zizmor's strictest persona: it reports everything,
+    // including findings that are likely false positives.
+    ["zizmor"] = (Builtins.zizmor) {
+        check = "zizmor --persona=auditor --no-progress {{files}}"
+        fix = "zizmor --persona=auditor --no-progress --fix {{files}}"
+    }
+    ["jactionlint"] {
+        glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml")
+        batch = true
+        check = "jactionlint --format gcc {{files}}"
+        fix = "jactionlint --fix {{files}}"
+        diagnostic_format = "gcc"
+    }
+}
+
+hooks {
+    ["pre-commit"] {
+        fix = true
+        stash = "git"
+        steps {
+            ...sanity
+            ...goLint
+            ...githubActions
+        }
+    }
+    ["fix"] {
+        fix = true
+        steps {
+            ...sanity
+            ...goLint
+            ...githubActions
+        }
+    }
+    ["check"] {
+        steps {
+            ...sanity
+            ...goLint
+            ...githubActions
+        }
+    }
+    ["pre-push"] {
+        steps {
+            ["go-test"] {
+                glob = "**/*.go"
+                workspace_indicator = "go.mod"
+                check = "cd {{workspace}} && go test -race ./..."
+            }
+            ["go-vuln"] = Builtins.go_vuln_check
+        }
+    }
+    ["commit-msg"] {
+        steps {
+            ["conventional-commit"] = Builtins.check_conventional_commit
+        }
+    }
+}
