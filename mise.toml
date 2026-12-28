@@ -1,11 +1,23 @@
+[settings]
+# Record each tool's download URL and checksum in mise.lock. CI installs with
+# MISE_LOCKED=1, so it only accepts what the lockfile records.
+lockfile = true
+# When versions are re-resolved (mise up, mise lock --bump), skip releases
+# younger than a week.
+minimum_release_age = "7d"
+# Plugin backends run arbitrary scripts, and no tool here needs them.
+disable_backends = ["asdf", "vfox"]
+# Check signatures and attestations on every install, not only when locking.
+locked_verify_provenance = true
+
 [tools]
 go = "1.27.5"
-golangci-lint = "latest"
-"go:golang.org/x/vuln/cmd/govulncheck" = "latest"
+golangci-lint = "2.16.0"
+"go:golang.org/x/vuln/cmd/govulncheck" = "1.11.0"
 goreleaser = "2.20.7"
 hk = "2.19.0"
-jactionlint = "latest"
-zizmor = "latest"
+jactionlint = "2.7.2"
+zizmor = "1.33.1"
 shellcheck = "0.12.0"
 shfmt = "3.15.0"
 cocogitto = "7.0.0"
@@ -17,3 +29,8 @@ ollama = "0.40.26"
 [env]
 # Model the integration tests run against, served by Ollama.
 COVEN_TEST_MODEL = "qwen3.5:0.8b"
+
+[hooks]
+# Install the git hooks after `mise install`. Skipped in CI, where most jobs
+# don't install hk.
+postinstall = '[ -n "${CI:-}" ] || hk install --mise'

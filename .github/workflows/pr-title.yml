@@ -10,6 +10,14 @@ on:
 
 permissions: {}
 
+env:
+  # Install only the tool versions and downloads recorded in mise.lock.
+  MISE_LOCKED: "1"
+  # mise itself, and the SHA-256 of its linux-x64 binary (not the archive).
+  # Update both together; see "Updating tools" in README.md.
+  PINNED_MISE_VERSION: 2026.12.19
+  PINNED_MISE_SHA256: 0ac81ba56d0b4fbe8830b1baf795ff40f98cde7ee930433d6b377f94dabad238
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -30,6 +38,8 @@ jobs:
       - name: Install tools
         uses: jdx/mise-action@v5.7.1
         with:
+          version: ${{ env.PINNED_MISE_VERSION }}
+          sha256: ${{ env.PINNED_MISE_SHA256 }}
           install_args: cocogitto
 
       # The squash commit takes the PR title, and release-please picks the
