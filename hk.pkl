@@ -18,7 +18,14 @@ steps {
 
     ["gitleaks"] = Builtins.gitleaks
 
-    ["go-fmt"] = Builtins.go_fmt
+    // gofumpt and goimports, through golangci-lint, as configured in
+    // .golangci.yml.
+    ["go-fmt"] {
+        glob = "**/*.go"
+        batch = true
+        check = "mise run go:fmt:check {{files}}"
+        fix = "mise run go:fmt {{files}}"
+    }
     ["go-mod-tidy"] = Builtins.gomod_tidy
     // go:vet adds the integration build tag, so the integration tests are
     // vetted too.

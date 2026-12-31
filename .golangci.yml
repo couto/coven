@@ -9,9 +9,41 @@ run:
 linters:
   default: standard
   enable:
+    # Idioms and modern Go.
+    - revive
+    - gocritic
+    - modernize
+    - usestdlibvars
+    - predeclared
+    # Error handling conventions.
     - errorlint
+    - errname
+    - nilerr
+    - nilnil
+    # Tests.
+    - thelper
+    # Correctness and security.
     - gosec
-    - misspell
     - noctx
     - unconvert
     - unparam
+    - misspell
+    # //nolint comments must name the linter and say why.
+    - nolintlint
+  settings:
+    # Turn on staticcheck's style checks (ST*), which are off by default.
+    staticcheck:
+      checks:
+        - all
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/couto/coven
