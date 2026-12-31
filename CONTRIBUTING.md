@@ -36,6 +36,7 @@ Keep each pull request to one change. Follow the existing style: `gofmt` and the
 - CodeQL reports no high or critical security alert.
 - The branch is up to date with `main`. Use **Update branch** on the pull request if it isn't.
 - Review conversations are resolved.
+- You have agreed to the [Contributor License Agreement](#contributor-license-agreement) (the **license/cla** check).
 
 Workflows on pull requests from forks wait until the maintainer approves the run. Fork runs never receive the repository's secrets.
 
@@ -47,3 +48,18 @@ Every new feature and every bug fix comes with automated tests in the same pull 
 - Tests that need a real model go in `test/integration/`, behind the `integration` build tag (`//go:build integration`). They run against the small model that `COVEN_TEST_MODEL` in `mise.toml` names, served by Ollama.
 
 Changes to documentation, CI or tooling don't need Go tests; their linters check them instead.
+
+## Licence
+
+coven is licensed under [AGPL-3.0-only](LICENSE), and contributions are accepted under the same licence. Start new Go files with an SPDX line naming it:
+
+```go
+// SPDX-License-Identifier: AGPL-3.0-only
+```
+
+### Contributor License Agreement
+
+Before your first pull request can merge, you agree to the [coven Contributor License Agreement](CLA.md). It's based on the Apache Software Foundation's individual CLA. You keep the copyright to your contribution, and grant the maintainer a licence to use it, including the right to release it under other licences, such as a commercial one alongside the AGPL. That keeps coven able to offer commercial licences without asking every past contributor.
+
+When you open a pull request, CLA Assistant comments with a link. Sign in with the GitHub account you contribute from and accept the agreement. You only do this once, unless the agreement changes. If your employer has rights to what you write, check with them first; section 4 of the agreement covers this.
+

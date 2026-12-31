@@ -1,3 +1,6 @@
+// Copyright (C) 2026 Luís Couto
+// SPDX-License-Identifier: AGPL-3.0-only
+
 //go:build integration
 
 // Package integration holds tests that call services outside the test

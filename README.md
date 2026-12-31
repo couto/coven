@@ -32,8 +32,14 @@ mise itself is pinned in each workflow's `env` (`PINNED_MISE_VERSION` and `PINNE
 
 ## Contributing
 
-Bug reports, questions and pull requests are welcome; [CONTRIBUTING.md](CONTRIBUTING.md) explains how. Report security issues privately, as [SECURITY.md](SECURITY.md) describes.
+Bug reports, questions and pull requests are welcome; [CONTRIBUTING.md](CONTRIBUTING.md) explains how. Pull requests need a one-time agreement to the [Contributor License Agreement](CLA.md). Report security issues privately, as [SECURITY.md](SECURITY.md) describes.
 
 ## Releases
 
 Binaries for Linux, macOS and Windows are on the [Releases](https://github.com/couto/coven/releases) page. Releases after v0.1.0 are immutable and ship SBOMs, a cosign-signed checksums file and build provenance attestations. [docs/releasing.md](docs/releasing.md#verifying-downloaded-files) explains how to verify a download and how releases are made.
+
+## License
+
+Copyright (C) 2026 Luís Couto.
+
+coven is free software, licensed under the GNU Affero General Public License, version 3 only ([AGPL-3.0-only](LICENSE)). You can use, change and share it under those terms. If you distribute a modified version, or let others use one over a network, you must make its source code available to them under the same licence.
