@@ -1,0 +1,49 @@
+# Contributing to coven
+
+coven is a small project with one maintainer, built to learn how AI coding harnesses work. Bug reports, questions and pull requests are welcome. [ROADMAP.md](ROADMAP.md) shows where the project is heading; for anything bigger than a small fix, open an issue first so we can agree on the approach before you write the code.
+
+## Getting coven
+
+Download a binary from the [Releases](https://github.com/couto/coven/releases) page, or build it from source with Go (`go build .`). [docs/releasing.md](docs/releasing.md#verifying-downloaded-files) shows how to verify a download.
+
+## Reporting bugs and giving feedback
+
+Use [GitHub issues](https://github.com/couto/coven/issues) for bugs, questions and ideas. For a bug, include:
+
+- the release or commit you used, and your operating system
+- the steps that reproduce it
+- what you expected, and what happened instead, with any error output
+
+Don't report security vulnerabilities in issues. [SECURITY.md](SECURITY.md) explains how to report them privately.
+
+## Making a change
+
+1. Fork the repository and create a branch from `main`.
+2. Install [mise](https://mise.jdx.dev), then run `mise install` in the repository. It installs the pinned tools and the git hooks. The hooks scan staged files for secrets on commit, check the commit message with `cog verify`, and run the Go tests and `govulncheck` before each push.
+3. Make the change, with tests (see below).
+4. Run the checks for what you changed:
+   - Go code: `mise run check` (format, tidy, vet, lint, vulnerability scan, unit tests, build)
+   - Code that talks to a model: `mise run go:test:integration` (starts Ollama and downloads the small test model on the first run)
+   - Workflows: `mise run workflows:check`
+   - mise config or task scripts: `mise run mise:check`
+5. Open a pull request against `main`. Its title must be a [Conventional Commit](https://www.conventionalcommits.org), such as `fix: handle an empty config file`. Pull requests are squash-merged, so the title becomes the commit message on `main`, and release-please reads it to choose the next version. [docs/releasing.md](docs/releasing.md#step-1--use-conventional-commit-messages) lists the prefixes and what each one releases.
+
+Keep each pull request to one change. Follow the existing style: `gofmt` and the golangci-lint config for Go, and shellcheck and shfmt for task scripts. CI runs all of them.
+
+## Before a pull request can merge
+
+- The **CI** and **PR title** checks pass. CI runs only the checks that the changed files affect.
+- CodeQL reports no high or critical security alert.
+- The branch is up to date with `main`. Use **Update branch** on the pull request if it isn't.
+- Review conversations are resolved.
+
+Workflows on pull requests from forks wait until the maintainer approves the run. Fork runs never receive the repository's secrets.
+
+## Tests
+
+Every new feature and every bug fix comes with automated tests in the same pull request. A bug fix includes a test that fails without the fix.
+
+- Unit tests live next to the code (`foo_test.go` beside `foo.go`) and run with `go test ./...`. They must not need the network or a model.
+- Tests that need a real model go in `test/integration/`, behind the `integration` build tag (`//go:build integration`). They run against the small model that `COVEN_TEST_MODEL` in `mise.toml` names, served by Ollama.
+
+Changes to documentation, CI or tooling don't need Go tests; their linters check them instead.

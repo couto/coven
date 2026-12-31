@@ -33,24 +33,30 @@ flowchart TD
 
 ## Before you start
 
-- You need permission to push to `main` (or to merge pull requests).
+- You need permission to merge pull requests. Nobody pushes to `main`
+  directly; every change goes through a pull request.
 - Forking contributors do not need to do anything special. Their commits
   are included in the next release once merged.
 - Make sure your local tools are installed and the git hooks are active:
-  run `mise install`, then `hk install`. The hooks run the hk checks and
-  gitleaks on each commit, check the commit message with `cog verify`, and
-  run the tests before each push.
+  run `mise install`, which also installs the git hooks. The hooks scan
+  staged files with gitleaks on each commit, check the commit message with
+  `cog verify`, and run the tests and `govulncheck` before each push.
 
 ## Step 1 — Use Conventional Commit messages
 
 The version number comes from your commit messages. Use this format:
 
-| Commit message starts with | Example | Version bump |
-| -------------------------- | ------- | ------------ |
-| `fix:`                     | `fix: handle empty config file` | Patch (`0.1.0` → `0.1.1`) |
-| `feat:`                    | `feat: add retry support` | Minor (`0.1.0` → `0.2.0`) |
-| `feat!:` or `BREAKING CHANGE:` | `feat!: remove old flag` | Major (`0.1.0` → `1.0.0`) |
-| `docs:`, `chore:`, `refactor:`, `test:`, `ci:` | `docs: explain releases` | No release |
+| Commit message starts with | Example | Bump before 1.0 | Bump from 1.0 |
+| -------------------------- | ------- | --------------- | ------------- |
+| `fix:`                     | `fix: handle empty config file` | Patch (`0.1.0` → `0.1.1`) | Patch |
+| `feat:`                    | `feat: add retry support` | Patch (`0.1.0` → `0.1.1`) | Minor |
+| `feat!:` or `BREAKING CHANGE:` | `feat!: remove old flag` | Minor (`0.1.0` → `0.2.0`) | Major |
+| `docs:`, `chore:`, `refactor:`, `test:`, `ci:` | `docs: explain releases` | No release | No release |
+
+Before 1.0, `release-please-config.json` shifts each bump down one level
+(`bump-minor-pre-major` and `bump-patch-for-minor-pre-major`), so a breaking
+change doesn't jump to 1.0.0. To release 1.0.0, put a `Release-As: 1.0.0`
+footer in the body of the pull request that should cut it.
 
 Good commit messages:
 
