@@ -42,7 +42,7 @@ jobs:
           persist-credentials: false
 
       - name: Install mise
-        uses: jdx/mise-action@v5.7.1
+        uses: jdx/mise-action@v5.8.0
         with:
           version: ${{ env.PINNED_MISE_VERSION }}
           sha256: ${{ env.PINNED_MISE_SHA256 }}
@@ -70,7 +70,7 @@ jobs:
           persist-credentials: false
 
       - name: Install tools
-        uses: jdx/mise-action@v5.7.1
+        uses: jdx/mise-action@v5.8.0
         with:
           version: ${{ env.PINNED_MISE_VERSION }}
           sha256: ${{ env.PINNED_MISE_SHA256 }}
@@ -94,7 +94,7 @@ jobs:
           persist-credentials: false
 
       - name: Install tools
-        uses: jdx/mise-action@v5.7.1
+        uses: jdx/mise-action@v5.8.0
         with:
           version: ${{ env.PINNED_MISE_VERSION }}
           sha256: ${{ env.PINNED_MISE_SHA256 }}
@@ -126,7 +126,7 @@ jobs:
           persist-credentials: false
 
       - name: Install tools
-        uses: jdx/mise-action@v5.7.1
+        uses: jdx/mise-action@v5.8.0
         with:
           version: ${{ env.PINNED_MISE_VERSION }}
           sha256: ${{ env.PINNED_MISE_SHA256 }}
@@ -154,7 +154,7 @@ jobs:
           persist-credentials: false
 
       - name: Install tools
-        uses: jdx/mise-action@v5.7.1
+        uses: jdx/mise-action@v5.8.0
         with:
           version: ${{ env.PINNED_MISE_VERSION }}
           sha256: ${{ env.PINNED_MISE_SHA256 }}
@@ -178,7 +178,7 @@ jobs:
           persist-credentials: false
 
       - name: Install tools
-        uses: jdx/mise-action@v5.7.1
+        uses: jdx/mise-action@v5.8.0
         with:
           version: ${{ env.PINNED_MISE_VERSION }}
           sha256: ${{ env.PINNED_MISE_SHA256 }}
@@ -204,7 +204,7 @@ jobs:
           persist-credentials: false
 
       - name: Install mise
-        uses: jdx/mise-action@v5.7.1
+        uses: jdx/mise-action@v5.8.0
         with:
           version: ${{ env.PINNED_MISE_VERSION }}
           sha256: ${{ env.PINNED_MISE_SHA256 }}
@@ -229,7 +229,7 @@ jobs:
           persist-credentials: false
 
       - name: Install mise
-        uses: jdx/mise-action@v5.7.1
+        uses: jdx/mise-action@v5.8.0
         with:
           version: ${{ env.PINNED_MISE_VERSION }}
           sha256: ${{ env.PINNED_MISE_SHA256 }}
