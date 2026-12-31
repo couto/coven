@@ -42,7 +42,7 @@ resumes after a crash.
 
 | Stage | Theme | Est. | Output |
 |---|---|---|---|
-| 0 | Setup | 1h | Go module, API key in env, scratch repo |
+| 0 | Setup | 1h | Go module, local model, scratch repo |
 | 1 | Raw model call | 0.5–1d | `probe` streams text + parses one tool call |
 | 2 | Minimal loop | 1–2d | `coven` with `read_file`, `write_file`, `shell` |
 | 3 | Real tools | 2–3d | `edit`, `glob`, `grep`, robust `shell` |
@@ -58,8 +58,13 @@ resumes after a crash.
 
 - `git init` if desired; Go module (`go mod init ...`); directories `cmd/`,
   `internal/`.
-- Pick **one** provider (Anthropic, OpenAI, or Google) and export its API key
-  in your shell. Never commit or paste keys into chat.
+- Pick **one** provider. **Decided: the OpenAI chat completions API**,
+  served locally by Ollama (`mise run ollama:start`, model
+  `COVEN_TEST_MODEL` in `mise.toml`), so no API key is needed. Local
+  servers such as Ollama implement this API, and a hosted OpenAI-compatible
+  provider works by changing the base URL and setting `OPENAI_API_KEY`.
+  Anthropic's Messages API comes after Stage 6 (ground rule 3: one
+  provider until then). Never commit or paste keys into chat.
 - Create a `scratch/` git repo for testing the harness on toy tasks.
 - Decide the trace log location (e.g. `.coven/traces/*.jsonl`).
 
@@ -80,8 +85,10 @@ resumes after a crash.
 **Done when:** the probe streams text, and given one toy tool
 (`get_weather`) correctly extracts the call name/args/ID.
 
-**Concepts:** message roles, `tool_use` → `tool_result` pairing, stop
-reasons, streaming event shapes.
+**Concepts:** message roles, pairing each tool call with its result (in the
+OpenAI API: `tool_calls` on the assistant message, answered by `role: tool`
+messages with the same `tool_call_id`), finish reasons, streaming event
+shapes.
 
 **OpenCode reading:** `@opencode/ai` (`ai.stream`, `ai.loop`),
 `packages/ai-rs` (kept in sync with `packages/ai`).
