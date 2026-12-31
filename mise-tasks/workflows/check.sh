@@ -3,6 +3,7 @@
 #MISE depends=[
 #MISE   "workflows:zizmor",
 #MISE   "workflows:jactionlint",
+#MISE   "mise:pin:check",
 #MISE ]
 set -euo pipefail
 

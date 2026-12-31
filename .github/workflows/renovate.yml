@@ -1,0 +1,55 @@
+name: Renovate
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  renovate:
+    name: Renovate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Holds the Renovate App's credentials; only main can deploy to it.
+    environment: renovate
+    # Renovate acts with the App token, so GITHUB_TOKEN only reads.
+    permissions:
+      contents: read
+    steps:
+      # PRs opened with the built-in GITHUB_TOKEN don't trigger workflows, so
+      # they would never get the required checks.
+      - name: Create Renovate app token
+        id: app_token
+        uses: actions/create-github-app-token@v3.5.0
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          # The Dependency Dashboard is an issue.
+          permission-issues: write
+          # Action updates change files in .github/workflows.
+          permission-workflows: write
+          permission-checks: read
+          permission-statuses: read
+
+      - name: Run Renovate
+        uses: renovatebot/github-action@v48.0.4
+        with:
+          token: ${{ steps.app_token.outputs.token }}
+          renovate-version: 45.49.13@sha256:12d1ab8d802d50c5232c592a40ae1df628d00ae6ada74b56c0fa53a9e383de73
+        env:
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          # Commit through the GitHub API, so GitHub signs the commits.
+          RENOVATE_PLATFORM_COMMIT: enabled
+          # Use the committed .github/renovate.json5; never open an onboarding PR.
+          RENOVATE_ONBOARDING: "false"
+          RENOVATE_REQUIRE_CONFIG: required
+          # The only command postUpgradeTasks may run.
+          RENOVATE_ALLOWED_COMMANDS: '["^bash mise-tasks/mise/pin/update\\.sh [0-9]+\\.[0-9]+\\.[0-9]+$"]'
