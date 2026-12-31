@@ -45,7 +45,8 @@ jobs:
           # Action updates change files in .github/workflows.
           permission-workflows: write
           permission-checks: read
-          permission-statuses: read
+          # Renovate sets a renovate/stability-days status on its branches.
+          permission-statuses: write
           # Dependabot alerts. Security fixes skip the seven-day wait and get a
           # PR right away.
           permission-vulnerability-alerts: read
