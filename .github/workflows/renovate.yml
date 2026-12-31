@@ -55,7 +55,7 @@ jobs:
         uses: renovatebot/github-action@v48.0.4
         with:
           token: ${{ steps.app_token.outputs.token }}
-          renovate-version: 45.49.13@sha256:12d1ab8d802d50c5232c592a40ae1df628d00ae6ada74b56c0fa53a9e383de73
+          renovate-version: 45.60.5@sha256:4e8dd3eb428d263a86c5a091135463b23e78ceb05fa91ad8f965bed57daa016f
         env:
           # Scheduled runs have no inputs, so they log at info.
           LOG_LEVEL: ${{ inputs.log-level || 'info' }}
