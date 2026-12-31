@@ -38,6 +38,37 @@ resumes after a crash.
 
 ---
 
+## Where coven keeps files
+
+coven follows the [XDG Base Directory
+Specification](https://specifications.freedesktop.org/basedir-spec/latest/)
+on every platform, macOS included. Each base directory comes from its
+environment variable when that is set to an absolute path; otherwise it uses
+the default under `$HOME`. A relative value is ignored, as the specification
+requires.
+
+| Kind | Variable | Default | Holds | From stage |
+|---|---|---|---|---|
+| Config | `XDG_CONFIG_HOME` | `~/.config/coven` | User settings, global instructions, default permissions | 4–5 |
+| State | `XDG_STATE_HOME` | `~/.local/state/coven` | Traces, sessions, saved tool output, undo history | 1 |
+| Data | `XDG_DATA_HOME` | `~/.local/share/coven` | Skills, commands and agents the user installs | 7 |
+| Cache | `XDG_CACHE_HOME` | `~/.cache/coven` | Files coven can download or rebuild at any time | as needed |
+
+- **Traces** go in `<state>/traces/<project>/<timestamp>.jsonl`, one file
+  per run. `<project>` is derived from the absolute path of the repository
+  coven runs in, so runs in different projects stay apart.
+- **Permissions:** traces and sessions record file contents and command
+  output, which can include secrets. coven creates its directories with mode
+  `0700` and its files with `0600`.
+- **Project settings** that belong in version control (instructions and
+  permission rules for one repository) live in `.coven/` at the repository
+  root. coven never writes traces or other run output there.
+- Go's `os.UserConfigDir` and `os.UserCacheDir` return `~/Library/...` on
+  macOS and have no equivalent for state or data, so coven resolves these
+  paths itself.
+
+---
+
 ## Track A — Build stages
 
 | Stage | Theme | Est. | Output |
@@ -66,7 +97,8 @@ resumes after a crash.
   Anthropic's Messages API comes after Stage 6 (ground rule 3: one
   provider until then). Never commit or paste keys into chat.
 - Create a `scratch/` git repo for testing the harness on toy tasks.
-- Decide the trace log location (e.g. `.coven/traces/*.jsonl`).
+- Decide the trace log location. **Decided:** XDG state directory; see
+  [Where coven keeps files](#where-coven-keeps-files).
 
 **Done when:** `go run ./cmd/probe "hello"` gets a streaming reply.
 
