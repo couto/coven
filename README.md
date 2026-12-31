@@ -24,7 +24,7 @@ Unit tests need no model. Integration tests use the `integration` build tag and 
 
 ### Updating tools
 
-[Renovate](.github/workflows/renovate.yml) runs every six hours and opens a PR for each update to the tools in `mise.toml`, the actions in the workflows, the Go toolchain and mise itself. It skips releases younger than seven days, the same cooldown as `minimum_release_age` in `mise.toml`. Its config is in [.github/renovate.json5](.github/renovate.json5), and the Dependency Dashboard issue lists what is pending.
+[Renovate](.github/workflows/renovate.yml) runs every six hours and opens a PR for each update to the tools in `mise.toml`, the actions in the workflows, the Go toolchain and mise itself. It skips releases younger than seven days, the same cooldown as `minimum_release_age` in `mise.toml`. Fixes for Dependabot security alerts skip that wait. Its config is in [.github/renovate.json5](.github/renovate.json5), and the Dependency Dashboard issue lists what is pending.
 
 To update a tool by hand, change the version in `mise.toml`; mise updates `mise.lock` on the next command. Commit both. CI installs with `MISE_LOCKED=1`, so a tool missing from the lockfile fails the job, and `mise run mise:lock:check` catches a stale lockfile.
 
