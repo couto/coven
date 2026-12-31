@@ -16,9 +16,12 @@ Tools are pinned to exact versions in `mise.toml`, and `mise.lock` records each 
 
 ```sh
 mise install                    # install the pinned tools and the git hooks
-mise run check                  # format, vet, lint, vulnerability scan, unit tests, build
+mise run check                  # Go, mise and release config checks
 mise run go:test:integration    # start Ollama, pull the test model, run integration tests
+mise run workflows:check        # lint the workflows (needs gh logged in)
 ```
+
+`mise run check` checks Go formatting and tidiness, then vets, lints, scans for vulnerabilities, runs the unit tests and builds; it also lints the mise config and task scripts and validates the release config. `mise tasks ls` lists every task, and `mise run <task> --help` shows its flags.
 
 Unit tests need no model. Integration tests use the `integration` build tag and run against a small local model (`COVEN_TEST_MODEL` in `mise.toml`) served by Ollama.
 
@@ -26,7 +29,7 @@ Unit tests need no model. Integration tests use the `integration` build tag and 
 
 [Renovate](.github/workflows/renovate.yml) runs every six hours and opens a PR for each update to the tools in `mise.toml`, the actions in the workflows, the Go toolchain and mise itself. It skips releases younger than seven days, the same cooldown as `minimum_release_age` in `mise.toml`. Fixes for Dependabot security alerts skip that wait. Its config is in [.github/renovate.json5](.github/renovate.json5), and `mise run renovate:check` validates it with the same Renovate image the workflow runs (needs docker). The pinned Dependency Dashboard issue lists what is pending.
 
-To update a tool by hand, change the version in `mise.toml`; mise updates `mise.lock` on the next command. Commit both. CI installs with `MISE_LOCKED=1`, so a tool missing from the lockfile fails the job, and `mise run mise:lock:check` catches a stale lockfile.
+To update a tool by hand, change the version in `mise.toml` and run `mise run mise:lock`. Commit both files. CI installs with `MISE_LOCKED=1`, so a tool missing from the lockfile fails the job, and `mise run mise:lock:check` catches a stale lockfile.
 
 mise itself is pinned in each workflow's `env` (`PINNED_MISE_VERSION` and `PINNED_MISE_SHA256`, the SHA-256 of the linux-x64 binary). `mise run mise:pin:update <version>` sets both in every workflow, taking the hash from the release's `SHASUMS256.txt`. `mise run mise:pin:check` checks that the pinned binary has a build attestation from mise's release workflow; CI runs it whenever a workflow changes.
 

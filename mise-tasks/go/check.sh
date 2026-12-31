@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 #MISE description="Run all Go checks"
-#MISE alias="check"
 #MISE depends=[
 #MISE   "go:fmt:check",
 #MISE   "go:tidy:check",
