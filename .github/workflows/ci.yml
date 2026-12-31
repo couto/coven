@@ -129,7 +129,7 @@ jobs:
         with:
           version: ${{ env.PINNED_MISE_VERSION }}
           sha256: ${{ env.PINNED_MISE_SHA256 }}
-          install_args: zizmor jactionlint
+          install_args: zizmor arbitre
 
       - name: Lint workflows
         env:

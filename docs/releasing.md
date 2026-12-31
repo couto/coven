@@ -77,9 +77,10 @@ it and commit again.
    ```
 
    `mise run check` formats, vets, lints, scans for vulnerabilities, tests,
-   and builds. `mise run workflows:check` runs zizmor and jactionlint on the
-   GitHub Actions workflows; set `GH_TOKEN` so zizmor can run its online
-   audits. `mise run mise:check` validates the task definitions, checks that
+   and builds. `mise run workflows:check` runs zizmor and arbitre on the
+   GitHub Actions workflows and verifies the attestation of the pinned mise
+   binary; set `GH_TOKEN` so zizmor can run its online audits and `gh` can
+   verify the attestation. `mise run mise:check` validates the task definitions, checks that
    `mise.toml` is formatted, and runs shellcheck and shfmt on `mise-tasks/`. Run `mise tasks ls` to see every task,
    and `mise run <task> --help` for its flags.
 
