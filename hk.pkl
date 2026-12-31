@@ -30,11 +30,11 @@ steps {
         check = "zizmor --persona=auditor --no-progress {{files}}"
         fix = "zizmor --persona=auditor --no-progress --fix {{files}}"
     }
-    ["jactionlint"] {
+    ["arbitre"] {
         glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml")
         batch = true
-        check = "jactionlint --format gcc {{files}}"
-        fix = "jactionlint --fix {{files}}"
+        check = "arbitre --format gcc {{files}}"
+        fix = "arbitre --fix {{files}}"
         diagnostic_format = "gcc"
     }
 }
