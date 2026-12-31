@@ -8,7 +8,14 @@
 
 ## Status
 
-Early. The current binary only prints a test line. [ROADMAP.md](ROADMAP.md) lays out the stages.
+Early. `coven` itself (`cmd/coven`) only prints a test line. `cmd/probe` sends one prompt to a local model and streams the reply, which is the Stage 0 check in [ROADMAP.md](ROADMAP.md):
+
+```sh
+mise run ollama:pull                   # start Ollama and download the test model
+go run ./cmd/probe "say hello"         # stream a reply from it
+```
+
+coven talks to models through the OpenAI chat completions API. Ollama serves it locally, so no API key is needed.
 
 ## Development
 

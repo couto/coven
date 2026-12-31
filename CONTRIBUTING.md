@@ -4,7 +4,7 @@ coven is a small project with one maintainer, built to learn how AI coding harne
 
 ## Getting coven
 
-Download a binary from the [Releases](https://github.com/couto/coven/releases) page, or build it from source with Go (`go build .`). [docs/releasing.md](docs/releasing.md#verifying-downloaded-files) shows how to verify a download.
+Download a binary from the [Releases](https://github.com/couto/coven/releases) page, or build it from source with Go (`go install github.com/couto/coven/cmd/coven@latest`). [docs/releasing.md](docs/releasing.md#verifying-downloaded-files) shows how to verify a download.
 
 ## Reporting bugs and giving feedback
 

@@ -9,100 +9,59 @@
 package integration
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
-	"fmt"
-	"io"
-	"net/http"
 	"os"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/couto/coven/internal/openai"
 )
 
 const defaultOllamaURL = "http://127.0.0.1:11434"
 
-// TestModelSaysHelloWorld checks that the test model answers a plain prompt
-// through Ollama's OpenAI-compatible chat endpoint.
-func TestModelSaysHelloWorld(t *testing.T) {
+// TestModelStreamsHelloWorld checks that the test model streams an answer
+// to a plain prompt through Ollama's OpenAI-compatible chat endpoint.
+func TestModelStreamsHelloWorld(t *testing.T) {
 	model := requireEnv(t, "COVEN_TEST_MODEL")
-	baseURL := envOr("OLLAMA_BASE_URL", defaultOllamaURL)
+	baseURL := envOr("OLLAMA_BASE_URL", defaultOllamaURL) + "/v1"
 
 	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Minute)
 	defer cancel()
 
-	reply, err := chat(ctx, baseURL, chatRequest{
+	temperature, seed := 0.0, 1
+	client := &openai.Client{BaseURL: baseURL}
+	stream, err := client.StreamChat(ctx, openai.ChatRequest{
 		Model: model,
-		Messages: []chatMessage{
+		Messages: []openai.Message{
 			{Role: "user", Content: "Reply with exactly two words: hello world"},
 		},
-		Temperature:     0,
-		Seed:            1,
+		Temperature:     &temperature,
+		Seed:            &seed,
 		ReasoningEffort: "none",
 	})
 	if err != nil {
-		t.Fatalf("chat with %s at %s: %v", model, baseURL, err)
+		t.Fatalf("chat with %s at %s (is Ollama running? try `mise run ollama:start`): %v", model, baseURL, err)
+	}
+	defer func() { _ = stream.Close() }()
+
+	var reply strings.Builder
+	pieces := 0
+	for stream.Next() {
+		reply.WriteString(stream.Text())
+		pieces++
+	}
+	if err := stream.Err(); err != nil {
+		t.Fatalf("stream from %s: %v", model, err)
 	}
 
 	const want = "hello world"
-	if !strings.Contains(strings.ToLower(reply), want) {
-		t.Errorf("reply = %q, want it to contain %q", reply, want)
+	if !strings.Contains(strings.ToLower(reply.String()), want) {
+		t.Errorf("reply = %q, want it to contain %q", reply.String(), want)
 	}
-}
-
-type chatMessage struct {
-	Role    string `json:"role"`
-	Content string `json:"content"`
-}
-
-type chatRequest struct {
-	Model           string        `json:"model"`
-	Messages        []chatMessage `json:"messages"`
-	Temperature     float64       `json:"temperature"`
-	Seed            int           `json:"seed"`
-	ReasoningEffort string        `json:"reasoning_effort"`
-}
-
-type chatResponse struct {
-	Choices []struct {
-		Message chatMessage `json:"message"`
-	} `json:"choices"`
-}
-
-// chat sends a non-streaming chat completion and returns the first choice's
-// text.
-func chat(ctx context.Context, baseURL string, req chatRequest) (string, error) {
-	body, err := json.Marshal(req)
-	if err != nil {
-		return "", fmt.Errorf("encode request: %w", err)
+	if pieces < 2 {
+		t.Errorf("reply arrived in %d piece(s), want it streamed in several", pieces)
 	}
-
-	httpReq, err := http.NewRequestWithContext(ctx, http.MethodPost, baseURL+"/v1/chat/completions", bytes.NewReader(body))
-	if err != nil {
-		return "", fmt.Errorf("build request: %w", err)
-	}
-	httpReq.Header.Set("Content-Type", "application/json")
-
-	resp, err := http.DefaultClient.Do(httpReq)
-	if err != nil {
-		return "", fmt.Errorf("send request (is Ollama running? try `mise run ollama:start`): %w", err)
-	}
-	defer func() { _ = resp.Body.Close() }()
-
-	if resp.StatusCode != http.StatusOK {
-		detail, _ := io.ReadAll(io.LimitReader(resp.Body, 1024))
-		return "", fmt.Errorf("unexpected status %s: %s", resp.Status, bytes.TrimSpace(detail))
-	}
-
-	var decoded chatResponse
-	if err := json.NewDecoder(resp.Body).Decode(&decoded); err != nil {
-		return "", fmt.Errorf("decode response: %w", err)
-	}
-	if len(decoded.Choices) == 0 {
-		return "", fmt.Errorf("response has no choices")
-	}
-	return decoded.Choices[0].Message.Content, nil
 }
 
 func requireEnv(t *testing.T, key string) string {
