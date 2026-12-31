@@ -8,7 +8,7 @@
 
 ## Status
 
-Early. The current binary only prints a test line. [ROADMAP.md](ROADMAP.md) lays out the stages, and [GO-RAMPUP.md](GO-RAMPUP.md) covers the Go needed to build them.
+Early. The current binary only prints a test line. [ROADMAP.md](ROADMAP.md) lays out the stages.
 
 ## Development
 
