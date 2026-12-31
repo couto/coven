@@ -19,7 +19,7 @@ Don't report security vulnerabilities in issues. [SECURITY.md](SECURITY.md) expl
 ## Making a change
 
 1. Fork the repository and create a branch from `main`.
-2. Install [mise](https://mise.jdx.dev), then run `mise install` in the repository. It installs the pinned tools and the git hooks. The hooks check and fix the files you commit with the same tools CI uses (gofmt, go vet, golangci-lint, shellcheck, shfmt, zizmor, arbitre) and scan them for secrets, check the commit message with `cog verify`, and run the unit tests and `govulncheck` before each push.
+2. Install [mise](https://mise.jdx.dev), then run `mise install` in the repository. It installs the pinned tools and the git hooks. The hooks check and fix the files you commit with the same tools CI uses (gofumpt and goimports, go vet, golangci-lint, shellcheck, shfmt, zizmor, arbitre) and scan them for secrets, check the commit message with `cog verify`, and run the unit tests and `govulncheck` before each push.
 3. Make the change, with tests (see below).
 4. Run the checks for what you changed:
    - Any change: `mise run check` (Go checks, unit tests and build, mise config and task scripts, release config)
@@ -28,7 +28,7 @@ Don't report security vulnerabilities in issues. [SECURITY.md](SECURITY.md) expl
    - Renovate config: `mise run renovate:check` (needs docker)
 5. Open a pull request against `main`. Its title must be a [Conventional Commit](https://www.conventionalcommits.org), such as `fix: handle an empty config file`. Pull requests are squash-merged, so the title becomes the commit message on `main`, and release-please reads it to choose the next version. [docs/releasing.md](docs/releasing.md#step-1--use-conventional-commit-messages) lists the prefixes and what each one releases.
 
-Keep each pull request to one change. Follow the existing style: `gofmt` and the golangci-lint config for Go, and shellcheck and shfmt for task scripts. CI runs all of them.
+Keep each pull request to one change. Write idiomatic Go: [Effective Go](https://go.dev/doc/effective_go) and [Go Code Review Comments](https://go.dev/wiki/CodeReviewComments) are the reference, and golangci-lint (configured in `.golangci.yml`, with gofumpt and goimports for formatting) checks what it can. Task scripts follow shellcheck and shfmt. CI runs all of them. If you use a coding agent, [AGENTS.md](AGENTS.md) has the instructions it should follow.
 
 ## Before a pull request can merge
 
