@@ -30,6 +30,10 @@ To update a tool by hand, change the version in `mise.toml`; mise updates `mise.
 
 mise itself is pinned in each workflow's `env` (`PINNED_MISE_VERSION` and `PINNED_MISE_SHA256`, the SHA-256 of the linux-x64 binary). `mise run mise:pin:update <version>` sets both in every workflow, taking the hash from the release's `SHASUMS256.txt`. `mise run mise:pin:check` checks that the pinned binary has a build attestation from mise's release workflow; CI runs it whenever a workflow changes.
 
+## Contributing
+
+Bug reports, questions and pull requests are welcome; [CONTRIBUTING.md](CONTRIBUTING.md) explains how. Report security issues privately, as [SECURITY.md](SECURITY.md) describes.
+
 ## Releases
 
 Binaries for Linux, macOS and Windows are on the [Releases](https://github.com/couto/coven/releases) page. Releases after v0.1.0 are immutable and ship SBOMs, a cosign-signed checksums file and build provenance attestations. [docs/releasing.md](docs/releasing.md#verifying-downloaded-files) explains how to verify a download and how releases are made.
