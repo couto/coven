@@ -17,8 +17,8 @@ env:
   MISE_LOCKED: "1"
   # mise itself, and the SHA-256 of its linux-x64 binary (not the archive).
   # Update both together; see "Updating tools" in README.md.
-  PINNED_MISE_VERSION: 2026.12.19
-  PINNED_MISE_SHA256: 0ac81ba56d0b4fbe8830b1baf795ff40f98cde7ee930433d6b377f94dabad238
+  PINNED_MISE_VERSION: 2026.12.22
+  PINNED_MISE_SHA256: 6fccfeffe5fc872215209080c227cd2fd7705eb6d586fec0b4508f8fe06ce0ed
   MISE_TASK_RUN_AUTO_INSTALL: "false"
 
 jobs:
