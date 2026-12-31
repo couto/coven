@@ -44,7 +44,7 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
       - name: Install mise
-        uses: jdx/mise-action@v5.7.1
+        uses: jdx/mise-action@v5.8.0
         with:
           version: ${{ env.PINNED_MISE_VERSION }}
           sha256: ${{ env.PINNED_MISE_SHA256 }}
@@ -102,7 +102,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Install release tools
-        uses: jdx/mise-action@v5.7.1
+        uses: jdx/mise-action@v5.8.0
         with:
           version: ${{ env.PINNED_MISE_VERSION }}
           sha256: ${{ env.PINNED_MISE_SHA256 }}
