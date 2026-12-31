@@ -24,9 +24,11 @@ Unit tests need no model. Integration tests use the `integration` build tag and 
 
 ### Updating tools
 
-Change the version in `mise.toml`; mise updates `mise.lock` on the next command. Commit both. CI installs with `MISE_LOCKED=1`, so a tool missing from the lockfile fails the job, and `mise run mise:lock:check` catches a stale lockfile. Releases younger than seven days are skipped when versions are re-resolved (`minimum_release_age`).
+[Renovate](.github/workflows/renovate.yml) runs every six hours and opens a PR for each update to the tools in `mise.toml`, the actions in the workflows, the Go toolchain and mise itself. It skips releases younger than seven days, the same cooldown as `minimum_release_age` in `mise.toml`. Its config is in [.github/renovate.json5](.github/renovate.json5), and the Dependency Dashboard issue lists what is pending.
 
-mise itself is pinned in each workflow's `env` (`PINNED_MISE_VERSION` and `PINNED_MISE_SHA256`). The hash is of the extracted `mise` binary for linux-x64, not the archive. To update it, download `mise-v<version>-linux-x64.tar.gz` from the mise release, check it with `gh attestation verify <file> -R jdx/mise` and against the release's `SHASUMS256.txt`, then take `shasum -a 256` of `mise/bin/mise` inside it.
+To update a tool by hand, change the version in `mise.toml`; mise updates `mise.lock` on the next command. Commit both. CI installs with `MISE_LOCKED=1`, so a tool missing from the lockfile fails the job, and `mise run mise:lock:check` catches a stale lockfile.
+
+mise itself is pinned in each workflow's `env` (`PINNED_MISE_VERSION` and `PINNED_MISE_SHA256`, the SHA-256 of the linux-x64 binary). `mise run mise:pin:update <version>` sets both in every workflow, taking the hash from the release's `SHASUMS256.txt`. `mise run mise:pin:check` checks that the pinned binary has a build attestation from mise's release workflow; CI runs it whenever a workflow changes.
 
 ## Releases
 

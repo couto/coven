@@ -133,7 +133,8 @@ jobs:
 
       - name: Lint workflows
         env:
-          # Enables zizmor's online audit rules.
+          # Enables zizmor's online audit rules and lets mise:pin:check
+          # verify the mise binary's attestation.
           GH_TOKEN: ${{ github.token }}
         run: mise run workflows:check
 
