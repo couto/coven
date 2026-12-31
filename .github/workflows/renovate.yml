@@ -38,6 +38,9 @@ jobs:
           permission-workflows: write
           permission-checks: read
           permission-statuses: read
+          # Dependabot alerts. Security fixes skip the seven-day wait and get a
+          # PR right away.
+          permission-vulnerability-alerts: read
 
       - name: Run Renovate
         uses: renovatebot/github-action@v48.0.4
