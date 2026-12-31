@@ -130,7 +130,7 @@ jobs:
         with:
           version: ${{ env.PINNED_MISE_VERSION }}
           sha256: ${{ env.PINNED_MISE_SHA256 }}
-          install_args: zizmor arbitre
+          install_args: zizmor arbitre gh
 
       - name: Lint workflows
         env:
@@ -158,7 +158,7 @@ jobs:
         with:
           version: ${{ env.PINNED_MISE_VERSION }}
           sha256: ${{ env.PINNED_MISE_SHA256 }}
-          install_args: shellcheck shfmt
+          install_args: shellcheck shfmt hk
 
       - name: Lint mise config and tasks
         run: mise run mise:check
@@ -182,13 +182,11 @@ jobs:
         with:
           version: ${{ env.PINNED_MISE_VERSION }}
           sha256: ${{ env.PINNED_MISE_SHA256 }}
-          install_args: goreleaser
+          install_args: goreleaser jq
 
       - name: Check release config
         run: mise run release:check
 
-  # The only check branch protection requires. It passes when every job
-  # above succeeded or was skipped because its files did not change.
   renovate:
     name: Check Renovate config
     needs: changes
@@ -214,6 +212,9 @@ jobs:
       - name: Check Renovate config
         run: mise run renovate:check
 
+  # The check the main ruleset requires, with PR title and license/cla. It
+  # passes when every job above succeeded or was skipped because its files
+  # did not change.
   ci:
     name: CI
     needs: [changes, go, integration, workflows, mise, release, renovate]

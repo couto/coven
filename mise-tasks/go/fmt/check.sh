@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
 #MISE description="Check Go formatting"
-#MISE alias="fmt:check"
 set -euo pipefail
 
 main() {

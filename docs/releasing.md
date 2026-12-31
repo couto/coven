@@ -38,9 +38,10 @@ flowchart TD
 - Forking contributors do not need to do anything special. Their commits
   are included in the next release once merged.
 - Make sure your local tools are installed and the git hooks are active:
-  run `mise install`, which also installs the git hooks. The hooks scan
-  staged files with gitleaks on each commit, check the commit message with
-  `cog verify`, and run the tests and `govulncheck` before each push.
+  run `mise install`, which also installs the git hooks. The hooks check
+  and fix the files you commit with the same tools CI uses and scan them
+  for secrets, check the commit message with `cog verify`, and run the unit
+  tests and `govulncheck` before each push.
 
 ## Step 1 — Use Conventional Commit messages
 
@@ -79,16 +80,17 @@ it and commit again.
    ```sh
    mise run check
    mise run workflows:check
-   mise run mise:check
    ```
 
-   `mise run check` formats, vets, lints, scans for vulnerabilities, tests,
-   and builds. `mise run workflows:check` runs zizmor and arbitre on the
-   GitHub Actions workflows and verifies the attestation of the pinned mise
-   binary; set `GH_TOKEN` so zizmor can run its online audits and `gh` can
-   verify the attestation. `mise run mise:check` validates the task definitions, checks that
-   `mise.toml` is formatted, and runs shellcheck and shfmt on `mise-tasks/`. Run `mise tasks ls` to see every task,
-   and `mise run <task> --help` for its flags.
+   `mise run check` runs `go:check` (formatting and tidiness checks, vet,
+   lint, vulnerability scan, unit tests, build), `mise:check` (task
+   definitions, `hk.pkl`, formatting, shellcheck and the lockfile) and
+   `release:check` (the GoReleaser and release-please config).
+   `mise run workflows:check` runs zizmor and arbitre on the GitHub Actions
+   workflows and verifies the attestation of the pinned mise binary; log in
+   with `gh auth login`, or set `GH_TOKEN`, so zizmor can run its online
+   audits and `gh` can verify the attestation. Run `mise tasks ls` to see
+   every task, and `mise run <task> --help` for its flags.
 
 4. Commit with a Conventional Commit message.
 5. Push the branch and open a pull request. Give the pull request a
@@ -199,7 +201,8 @@ mise run release:check
 mise run release:snapshot
 ```
 
-`release:check` validates `.goreleaser.yaml`. `release:snapshot` builds all
+`release:check` validates `.goreleaser.yaml` and the release-please files.
+`release:snapshot` builds all
 targets, archives and SBOMs without contacting GitHub or signing anything.
 
 ## When something goes wrong

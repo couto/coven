@@ -4,6 +4,8 @@ import "hk:/Builtins.pkl"
 
 // Shared by the check, fix and pre-commit hooks, which hk creates from this
 // mapping: check reports, fix fixes, and pre-commit fixes and stages.
+// Steps that cover the whole repository, or need the same flags as CI, run
+// the mise task CI runs, so the two can't drift apart.
 steps {
     // Sanity checks. Only mixed-line-ending changes files.
     ["merge-conflict"] = Builtins.check_merge_conflict
@@ -18,23 +20,25 @@ steps {
 
     ["go-fmt"] = Builtins.go_fmt
     ["go-mod-tidy"] = Builtins.gomod_tidy
-    ["go-vet"] = Builtins.go_vet
+    // go:vet adds the integration build tag, so the integration tests are
+    // vetted too.
+    ["go-vet"] = (Builtins.go_vet) {
+        check = "mise run go:vet"
+    }
     ["golangci-lint"] = Builtins.golangci_lint
 
     ["shellcheck"] = Builtins.shellcheck
     ["shfmt"] = Builtins.shfmt
 
-    // Auditor is zizmor's strictest persona: it reports everything,
-    // including findings that are likely false positives.
     ["zizmor"] = (Builtins.zizmor) {
-        check = "zizmor --persona=auditor --no-progress {{files}}"
-        fix = "zizmor --persona=auditor --no-progress --fix {{files}}"
+        check = "mise run workflows:zizmor {{files}}"
+        fix = "mise run workflows:zizmor --fix {{files}}"
     }
     ["arbitre"] {
         glob = List(".github/workflows/*.yml", ".github/workflows/*.yaml")
         batch = true
-        check = "arbitre --format gcc {{files}}"
-        fix = "arbitre --fix {{files}}"
+        check = "mise run workflows:arbitre --format gcc {{files}}"
+        fix = "mise run workflows:arbitre --fix {{files}}"
         diagnostic_format = "gcc"
     }
 }
@@ -49,11 +53,13 @@ hooks {
     ["pre-push"] {
         steps {
             ["go-test"] {
-                glob = "**/*.go"
-                workspace_indicator = "go.mod"
-                check = "cd {{workspace}} && go test -race ./..."
+                glob = List("**/*.go", "go.mod", "go.sum")
+                check = "mise run go:test"
             }
-            ["go-vuln"] = Builtins.go_vuln_check
+            ["go-vuln"] {
+                glob = List("**/*.go", "go.mod", "go.sum")
+                check = "mise run go:vuln"
+            }
         }
     }
     ["commit-msg"] {

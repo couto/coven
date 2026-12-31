@@ -11,8 +11,8 @@ group_pattern() {
   case $1 in
   go) printf '%s' '\.go$|^go\.(mod|sum)$|^\.golangci\.yml$|^mise-tasks/(go|ollama)/|^mise\.(toml|lock)$|^\.github/workflows/ci\.yml$' ;;
   workflows) printf '%s' '^\.github/workflows/|^mise-tasks/(workflows|mise/pin)/|^mise\.(toml|lock)$' ;;
-  mise) printf '%s' '^mise\.(toml|lock)$|^mise-tasks/|^\.editorconfig$|^\.github/workflows/ci\.yml$' ;;
-  release) printf '%s' '^\.goreleaser\.yaml$|^mise\.(toml|lock)$|^mise-tasks/release/|^\.github/workflows/ci\.yml$' ;;
+  mise) printf '%s' '^mise\.(toml|lock)$|^mise-tasks/|^hk\.pkl$|^\.editorconfig$|^\.github/workflows/ci\.yml$' ;;
+  release) printf '%s' '^\.goreleaser\.yaml$|^release-please-config\.json$|^\.release-please-manifest\.json$|^mise\.(toml|lock)$|^mise-tasks/release/|^\.github/workflows/ci\.yml$' ;;
   renovate) printf '%s' '^\.github/renovate\.json5$|^\.github/workflows/(renovate|ci)\.yml$|^mise-tasks/renovate/' ;;
   esac
 }
