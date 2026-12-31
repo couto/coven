@@ -33,6 +33,7 @@ jobs:
       workflows: ${{ steps.changes.outputs.workflows }}
       mise: ${{ steps.changes.outputs.mise }}
       release: ${{ steps.changes.outputs.release }}
+      renovate: ${{ steps.changes.outputs.renovate }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -188,9 +189,34 @@ jobs:
 
   # The only check branch protection requires. It passes when every job
   # above succeeded or was skipped because its files did not change.
+  renovate:
+    name: Check Renovate config
+    needs: changes
+    if: needs.changes.outputs.renovate == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install mise
+        uses: jdx/mise-action@v5.7.1
+        with:
+          version: ${{ env.PINNED_MISE_VERSION }}
+          sha256: ${{ env.PINNED_MISE_SHA256 }}
+          install: false
+
+      # Runs renovate-config-validator from the image renovate.yml pins.
+      - name: Check Renovate config
+        run: mise run renovate:check
+
   ci:
     name: CI
-    needs: [changes, go, integration, workflows, mise, release]
+    needs: [changes, go, integration, workflows, mise, release, renovate]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
