@@ -102,7 +102,7 @@ jobs:
 
       # The model is about 1 GB. mise.toml names it, so its hash keys the cache.
       - name: Cache model
-        uses: actions/cache@v5.1.0
+        uses: actions/cache@v6.1.0
         with:
           path: ~/.ollama/models
           key: ollama-models-${{ hashFiles('mise.toml') }}
