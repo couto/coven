@@ -4,6 +4,14 @@ on:
   schedule:
     - cron: "23 */6 * * *"
   workflow_dispatch:
+    inputs:
+      log-level:
+        description: "Renovate log level"
+        type: choice
+        options:
+          - info
+          - debug
+        default: info
 
 permissions: {}
 
@@ -48,6 +56,8 @@ jobs:
           token: ${{ steps.app_token.outputs.token }}
           renovate-version: 45.49.13@sha256:12d1ab8d802d50c5232c592a40ae1df628d00ae6ada74b56c0fa53a9e383de73
         env:
+          # Scheduled runs have no inputs, so they log at info.
+          LOG_LEVEL: ${{ inputs.log-level || 'info' }}
           RENOVATE_REPOSITORIES: ${{ github.repository }}
           # Commit through the GitHub API, so GitHub signs the commits.
           RENOVATE_PLATFORM_COMMIT: enabled
