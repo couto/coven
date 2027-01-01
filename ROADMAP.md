@@ -73,7 +73,7 @@ requires.
 
 | Stage | Theme | Est. | Output |
 |---|---|---|---|
-| 0 | Setup | 1h | Go module, local model, scratch repo |
+| 0 | Setup | 1h | Go module, local model, `coven-scratch` repo |
 | 1 | Raw model call | 0.5–1d | `probe` streams text + parses one tool call |
 | 2 | Minimal loop | 1–2d | `coven` with `read_file`, `write_file`, `shell` |
 | 3 | Real tools | 2–3d | `edit`, `glob`, `grep`, robust `shell` |
@@ -96,7 +96,10 @@ requires.
   provider works by changing the base URL and setting `OPENAI_API_KEY`.
   Anthropic's Messages API comes after Stage 6 (ground rule 3: one
   provider until then). Never commit or paste keys into chat.
-- Create a `scratch/` git repo for testing the harness on toy tasks.
+- Create a git repo for testing the harness on toy tasks. **Done:**
+  `coven-scratch`, a separate local repository next to `coven` (no remote)
+  with a small Go package and its test, so coven's mistakes never touch
+  its own code.
 - Decide the trace log location. **Decided:** XDG state directory; see
   [Where coven keeps files](#where-coven-keeps-files).
 
@@ -156,7 +159,7 @@ loop in `packages/core`.
 - Prompt guidance: prefer `grep`/`read` over shell; read before editing;
   don't guess paths.
 
-**Done when:** `coven` implements a small feature + test in the scratch repo
+**Done when:** `coven` implements a small feature + test in `coven-scratch`
 and runs the tests itself; a bad edit produces an error the model can recover
 from.
 
@@ -245,7 +248,7 @@ behavior with no code change.
 - Code Mode: JS sandbox to compose/parallelize tool calls.
 - Worktrees per session; LSP diagnostics after edits; auto-formatting.
 - Multi-provider layer; reasoning-effort/model variants; headless JSON output.
-- Eval suite: 10 small tasks in a scratch repo, automated pass/fail and cost
+- Eval suite: 10 small tasks in `coven-scratch`, automated pass/fail and cost
   per task.
 
 **Done when:** you can run your task suite and quote a pass rate; you've
